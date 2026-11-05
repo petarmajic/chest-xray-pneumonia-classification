@@ -1,7 +1,5 @@
 # Klasifikacija upale pluća na rendgenskim snimkama prsnog koša
 
-Projekt iz kolegija **Neuronske mreže**, akademska godina **2026./2027.**
-
 ## Opis projekta
 
 Cilj projekta je binarna klasifikacija rendgenskih snimki prsnog koša u klase **NORMAL** i **PNEUMONIA** primjenom konvolucijskih neuronskih mreža. Projekt obuhvaća analizu i predobradu podataka, usporedbu najmanje triju modela te analizu i interpretaciju rezultata.
@@ -45,15 +43,6 @@ U svakoj mapi nalaze se upute predmeta, kontrolni popis i datoteke za predaju na
 **Službena predaja izvršava se u predviđenoj mapi na SharePointu.**
 
 [Upute za izvještaj, programski kod i prezentaciju](predaje/README.md)
-
-## Trenutačna faza
-
-**2. termin — Podaci i literatura**  
-Rok: **9. studenoga 2026. u 07:00**.
-
-Priprema analize podataka i pregleda relevantne literature te prve verzije izvještaja i pripadajućeg koda.
-
-[Upute i kontrolni popis za drugu predaju](predaje/predaja_2/README.md)
 
 ## Sadržaj repozitorija
 
