@@ -10,8 +10,8 @@
 
 ## Kontrolni popis
 
-- [ ] Svi materijali pripremljeni su i provjereni prema uputama.
-- [ ] Iste datoteke predane su u predviđenu mapu na SharePointu.
+- [x] Svi materijali pripremljeni su i provjereni prema uputama.
+- [x] Iste datoteke predane su u predviđenu mapu na SharePointu.
 
 ## Izvorne upute predmeta
 
