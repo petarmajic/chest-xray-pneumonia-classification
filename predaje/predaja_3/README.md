@@ -1,7 +1,5 @@
 # Predaja 3 — Eksperimenti
 
-[Pregled projekta](../../README.md) · [Upute za izvještaj, programski kod i prezentaciju](../README.md)
-
 **Rok:** 14.12.2026. u 07:00 (hrvatsko vrijeme).
 
 ## Datoteke za tim 05

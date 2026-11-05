@@ -1,7 +1,5 @@
 # Predaja 4 — Završna obrana projekta
 
-[Pregled projekta](../../README.md) · [Upute za izvještaj, programski kod i prezentaciju](../README.md)
-
 **Rok:** 18.01.2027. u 07:00 (hrvatsko vrijeme).
 
 ## Datoteke za tim 05

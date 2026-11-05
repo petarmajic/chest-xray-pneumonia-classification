@@ -1,7 +1,5 @@
 # Predaja 2 — Podaci i literatura
 
-[Pregled projekta](../../README.md) · [Upute za izvještaj, programski kod i prezentaciju](../README.md)
-
 **Rok:** 09.11.2026. u 07:00 (hrvatsko vrijeme).
 
 ## Datoteke za tim 05

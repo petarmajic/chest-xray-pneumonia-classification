@@ -1,7 +1,5 @@
 # Predaja 1 — Projektni plan
 
-[Pregled projekta](../../README.md) · [Upute za izvještaj, programski kod i prezentaciju](../README.md)
-
 **Rok:** 26.10.2026. u 07:00 (hrvatsko vrijeme).
 
 ## Datoteke za tim 05

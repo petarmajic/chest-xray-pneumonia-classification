@@ -2,7 +2,7 @@
 
 ## Opis projekta
 
-Cilj projekta je binarna klasifikacija rendgenskih snimki prsnog koša u klase **NORMAL** i **PNEUMONIA** primjenom konvolucijskih neuronskih mreža. Projekt obuhvaća analizu i predobradu podataka, usporedbu najmanje triju modela te analizu i interpretaciju rezultata.
+Cilj projekta je binarna klasifikacija rendgenskih snimki prsnog koša u klase **NORMAL** i **PNEUMONIA** primjenom konvolucijskih neuronskih mreža. Projekt obuhvaća analizu i predobradu podataka, usporedbu 3 modela te analizu i interpretaciju rezultata.
 
 Skup podataka: [Chest X-Ray Images (Pneumonia)](https://www.kaggle.com/datasets/paultimothymooney/chest-xray-pneumonia).
 
