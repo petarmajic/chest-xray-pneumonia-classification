@@ -1,6 +1,6 @@
 # Predaja 2 — Podaci i literatura
 
-**Rok:** 09.11.2026. u 07:00 (hrvatsko vrijeme).
+**Rok:** 09.11.2026. u 07:00.
 
 ## Datoteke za tim 05
 

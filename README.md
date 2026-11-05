@@ -48,6 +48,6 @@ U svakoj mapi nalaze se upute predmeta, kontrolni popis i datoteke za predaju na
 
 | Mapa | Sadržaj |
 |---|---|
-| [notebooks/](notebooks/) | Radne Jupyter bilježnice za analizu podataka i eksperimente |
-| [report/](report/) | LaTeX izvor jednog izvještaja koji se nadograđuje tijekom projekta, bibliografija i slike |
+| [kod/](kod/) | Radne Jupyter bilježnice za analizu podataka i eksperimente |
+| [izvjestaj/](izvjestaj/) | LaTeX izvor jednog izvještaja koji se nadograđuje tijekom projekta, bibliografija i slike |
 | [predaje/](predaje/) | Upute i dovršeni paketi datoteka koji se predaju na SharePoint |

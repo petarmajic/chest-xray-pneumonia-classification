@@ -1,6 +1,6 @@
 # Predaja 3 — Eksperimenti
 
-**Rok:** 14.12.2026. u 07:00 (hrvatsko vrijeme).
+**Rok:** 14.12.2026. u 07:00.
 
 ## Datoteke za tim 05
 

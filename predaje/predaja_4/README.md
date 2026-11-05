@@ -1,6 +1,6 @@
 # Predaja 4 — Završna obrana projekta
 
-**Rok:** 18.01.2027. u 07:00 (hrvatsko vrijeme).
+**Rok:** 18.01.2027. u 07:00.
 
 ## Datoteke za tim 05
 

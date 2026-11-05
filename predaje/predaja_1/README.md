@@ -1,6 +1,6 @@
 # Predaja 1 — Projektni plan
 
-**Rok:** 26.10.2026. u 07:00 (hrvatsko vrijeme).
+**Rok:** 26.10.2026. u 07:00.
 
 ## Datoteke za tim 05
 
