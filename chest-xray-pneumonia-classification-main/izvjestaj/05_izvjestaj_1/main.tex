@@ -1,0 +1,193 @@
+\documentclass[conference,11pt]{IEEEtran}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{graphicx}
+\usepackage{setspace}
+
+\title{Klasifikacija upale pluća na\\ rendgenskim snimkama prsa}
+\author{Projekt iz kolegija Neuronske mreže \\ Fakultet elektrotehnike i računarstva \\ Niko Čakić, Vinko Grančić, Petar Majić, Mia Matić, Mia Zekić \\ studeni, 2026.}
+\begin{document}
+\maketitle
+
+\section{Sažetak}
+Sažetak će biti napisan na sljedećim predajama.
+\section{Uvod}
+Uvod će biti napisan na sljedećim predajama.
+
+\section{Relevantna literatura}
+Ovo poglavlje daje pregled literature relevantne za tematiku klasifikacije upale pluća na rendgenskim snimkama. Primjena metoda dubokog učenja u medicini postaje sve značajnije područje istraživanja. Jedno od takvih područja je automatizirana analiza medicinskih slika. 
+
+Rendgenske slike su važan dijagnostički alat, međutim njihova interpretacija može biti zahtjevna jer ovisi o kvaliteti slike, izraženosti simptoma i iskustvu medicinskog radnika. Zbog toga se istražuju metode dubokog i strojnog učenja koje omogućuju automatsko izdvajanje značajki iz slika. U kontekstu ovog rada naglasak je na klasifikaciji rendgenskih slika u dvije klase ovisno o prisutnosti upale pluća.
+
+Skup podataka korišten u ovom radu potječe iz rada Kermanyja i suradnika \textit{Identifying Medical Diagnoses and Treatable Diseases by Image-Based Deep Learning} \cite{originalan_rad}. U radu je istražena mogućnost primjene dubokog učenja u medicinskoj dijagnostici na temelju slikovnih podataka. Istraživanje obuhvaća i klasifikaciju rendgenskih snimki prsnog koša s obzirom na prisutnost upale pluća. Autori su pokazali potencijal dubokih neuronskih mreža u prepoznavanju medicinskih obrazaca na slikama.
+
+Sustavni pregled istraživanja koja se bave primjenom umjetne inteligencije u prepoznavanju upale pluća iz 2023. godine analizirao je uspješnost metoda umjetne inteligencije u klasifikaciji na rendgenskim slikama. \cite{rad2} Autori su analizirali rezultate pet istraživanja uspoređujući metrike osjetljivosti (engl. \textit{Sensitivity}), specifičnosti (engl. \textit{Specificity}), točnosti (engl. \textit{Accuracy}) i površinu ispod ROC krivulje (AUC). Rezultati pokazuju da ansambl model ostvaruje osjetljivost od 96,3 \%, dok je DenseNet201 ostvario točnost od 95 \%.
+
+U radu \textit{Pneumonia Detection in Chest X-ray Images Using Convolutional Neural Networks and Transfer Learning} \cite{rad4} autori su istraživali primjenu kovolucijskih neuronskih mreža i pristupa učenja prijenosom (engl. \textit{transfer learing}) za automatsko prepoznavanje upale pluća na rendgenskim snimkama. Poseban naglasak stavljen je na usporedbu različitih modela dubokog učenja i korištenja prethodno naučenih značajki. Pristup učenja prijenosom koristi modele koji su prethodno trenirani na velikim skupovima podataka, a zatim se prilagođavaju novim zadacima. Takav pristup može biti koristan kada je skup podataka ograničen. 
+
+Jedno od glavnih ograničenosti dubokog učenja na medicinskim podacima može biti teška generalizacija na novim podacima. Čimbenici koji utječu na tešku generalizaciju mogu biti mali skup podataka, skup podataka iz jedne ustanove, skup na određenoj dobnoj skupini. Rad iz 2021. godine \cite{rad3} pokazao je da model može ostvariti dobre rezultate na podacima na kojima je razvijen, ali znatno lošije rezultate na podacima iz drugog izvora. Autori su razvili model temeljen na arhitekturi ResNet-50 za prepoznavanje upale pluća na pedijatrijskim rendgenskim snimkama pluća. Točnost modela uspoređena je na internom i eksternom skupu podataka. Na internom skupu podataka rezultati su pokazali 0,95 AUC vrijednost, dok je na eksternom skupu samo 0,54.
+
+
+
+Uspješnost dubokih modela na rendgenskim snimkama prsnog koša istaknuta je i u radu Rajpurkara i suradnika \cite{chexnet}, gdje je 121-slojna DenseNet arhitektura (\textit{CheXNet}) ostvarila F1-rezultat od 0,435 za detekciju upale pluća, nadmašivši prosjek radiologa. Na istom skupu podataka koji se koristi u ovom projektu, Chouhan i suradnici \cite{chouhan2020} predložili su ansambl pet različitih konvolucijskih mreža temeljenih na učenju prijenosom te postigli točnost od 96,4\,\% i osjetljivost od 99,6\,\%.
+
+Ipak, primjena modela nosi i značajna ograničenja vezana uz same podatke. Zech i suradnici \cite{zech2018} pokazali su da konvolucijske mreže često uče nepatološke prečace (engl. \textit{shortcut learning}), poput bolničkih natpisa i radioloških artefakata, što dovodi do pada točnosti pri evaluaciji na podacima iz drugih ustanova. U slučaju skupa podataka korištenog u ovom radu, ključna ograničenja su uska pedijatrijska dobna skupina (pacijenti od jedne do pet godina), prikupljanje snimaka iz samo jedne bolničke ustanove te izražena neuravnoteženost klasa, što otežava izravnu generalizaciju na odraslu populaciju i druge kliničke sustave.
+
+\section{Analiza podataka}
+\subsection{Opis skupa i podjela podataka}
+Za potrebe ovog projekta koristi se kup podataka \textit{Chest X-Ray Images (Pneumonia)} \cite{kaggle}. Problem je definiran kao binarna klasifikacija, pri čemu je cilj na temelju rendgenskih slika pluća klasificirati u kategorije upale pluća ili zdravih. 
+
+Skup podataka preuzet je s platforme Kaggle, a temelji se na podacima korištenima u znanstvenom istraživanju \cite{originalan_rad}.
+Skup podataka sadrži ukupno 5863 rendgenske snimke prsnog koša podjeljene u dvije skupine: NORMAL i PNEUMONIA. Podaci su organizirani u tri skupa: trening (engl. \textit{train}), validacijski (engl. \textit{validation}) i testni (engl. \textit{test}) skup.
+
+\begin{table}[ht]
+\centering
+\caption{Struktura skupa podataka}
+\label{tab:struktura_skupa}
+\begin{tabular}{lrrr}
+\hline
+\textbf{Podskup} & \textbf{NORMAL} & \textbf{PNEUMONIA} & \textbf{Ukupno} \\
+\hline
+Trening     & 1341 & 3875 & 5216 \\
+Validacija  & 8    & 8    & 16   \\
+Testiranje  & 234  & 390  & 624  \\
+\hline
+\textbf{Ukupno} & \textbf{1583} & \textbf{4273} & \textbf{5856} \\
+\hline
+\end{tabular}
+\end{table}
+
+Kao što je vidljivo iz tablice \ref{tab:struktura_skupa}, omjer klasa nije ujednačen: u testnom skupu nalaze se 234 slike klase NORMAL i 390 slika klase PNEUMONIA (omjer približno 1 : 1,67), dok je u skupu za treniranje 1341 slika klase NORMAL i 3875 slika klase PNEUMONIA (omjer približno 1 : 2,89). Ta karakteristika i razlika u omjerima među podskupovima iznimno je važna prilikom treniranja i evaluacije modela jer model može biti skloniji predviđanju zastupljenije klase. Ulazni podaci sastoje se od digitalnih rendgenskih snimki prsnog koša u JPEG formatu. Snimke su u nijansama sive boje (engl. \textit{greyscale}). 
+
+\begin{figure}
+    \centering
+
+    \begin{minipage}{0.4\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{normal1.jpeg}
+        \caption{(a) NORMAL}
+    \end{minipage}
+    \hfill
+    \begin{minipage}{0.4\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{pneumonia1.jpeg}
+        \caption{(b) PNEUMONIA}
+    \end{minipage}
+
+    \caption{Primjeri rendgenskih snimki iz obje klase}
+    \label{fig:primjeri_klasa}
+\end{figure}
+
+Na slici \ref{fig:primjeri_klasa} prikazan je primjer iz obje klase: NORMAL i PNEUMONIA. Kod snimaka iz klase NORMAL pluća bi trebala biti uglavnom prozračna, bez izraženih patoloških zasjenjenja. S druge strane snimke iz klase PNEUMONIA mogu sadržavati područja povećane radiološke gustoće koja upućuju na promjene u plućnom tkivu. Usporedbom prikazanih slika može se uočiti da se klase razlikuju prema određenim vizualnim karakteristikama, međutim te karakteristike nisu uvijek vidljive. Također je vidljiva razlika u dimenzijama slika što upućuje na nekonzistentnost ulaznih podataka.
+
+
+\subsection{Statistike podataka}
+
+\begin{table}
+\centering
+\caption{Statistički pokazatelji dimenzija slika}
+\label{tab:dimenzije_slika}
+\begin{tabular}{lrr}
+\hline
+\textbf{} & \textbf{Širina (px)} & \textbf{Visina (px)} \\
+\hline
+Broj slika       & 5856 & 5856 \\
+Prosjek          & 1327.88 & 970.69 \\
+Standardna devijacija & 363.50 & 383.39 \\
+Minimum          & 384 & 127 \\
+25. percentil    & 1056 & 688 \\
+Medijan          & 1281 & 888 \\
+75. percentil    & 1560 & 1187 \\
+Maksimum         & 2916 & 2713 \\
+\hline
+\end{tabular}
+\end{table}
+
+Statističkom analizom dimenzija rendgenskih slika (tablica \ref{tab:dimenzije_slika}) utvrđeno je da je prosječna širina slike 1327,88 piksela, dok je prosječna visina 970,69 piksela. Standardna devijacija širine iznosi 363,50 piksela, a visine 383,39 piksela, što ukazuje na značajnu varijabilnost dimenzija unutar skupa.
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=\columnwidth]{graf_raspodjela_oznaka.png}
+    \caption{Raspodjela oznaka: (a) broj snimaka po klasama unutar originalnih podskupova, (b) udjeli prema uzročniku u ukupnom skupu podataka.}
+    \label{fig:raspodjela_oznaka}
+\end{figure}
+
+Grafički prikaz raspodjele oznaka (slika \ref{fig:raspodjela_oznaka}a) potvrđuje izraženu neuravnoteženost klasa: klasa PNEUMONIA obuhvaća 72,97\,\% skupa (4273 snimke), dok klasa NORMAL obuhvaća 27,03\,\% (1583 snimke), što odgovara omjeru od približno 2,7 : 1. Također je uočljiva neprirodna originalna podjela podataka gdje validacijski skup sadrži svega 16 snimaka. Detaljnijom analizom naziva datoteka identificirana su dva uzročnika unutar klase PNEUMONIA (slika \ref{fig:raspodjela_oznaka}b): bakterijska upala (2776 snimaka ili 47,4\,\%) i virusna upala (1497 snimaka ili 25,6\,\%). S radiološkog stajališta, bakterijska upala se u pravilu manifestira jasnom lobarnom konsolidacijom što predstavlja lakše prepoznatljiv uzorak za konvolucijske mreže, dok se virusna upala očituje difuznim intersticijskim promjenama koje vizualno više nalikuju zdravim plućima te čine teže primjere za klasifikaciju.
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=\columnwidth]{graf_obiljezja_slika.png}
+    \caption{Statistička obilježja slika: (a) distribucija omjera širine i visine ($W/H$), (b) usporedba distribucije intenziteta piksela.}
+    \label{fig:obiljezja_slika}
+\end{figure}
+
+Uz apsolutne dimenzije, analiziran je i omjer stranica slika ($W / H$) te intenzitet piksela (slika \ref{fig:obiljezja_slika}). Prosječni omjer širine i visine iznosi 1,37 (medijan 1,41), pri čemu je većina snimaka vodoravne orijentacije, uz raspon od 0,81 do 2,15 (slika \ref{fig:obiljezja_slika}a). Zbog varijabilnosti omjera stranica, jednostavna promjena veličine na fiksne kvadratne dimenzije može uzrokovati geometrijsku distorziju anatomskih struktura, što upućuje na potrebu primjene dopunjavanja rubova (engl. \textit{padding}). Analiza intenziteta piksela na skali od 0 do 255 (slika \ref{fig:obiljezja_slika}b) pokazuje da snimke klase PNEUMONIA imaju viši prosječni intenzitet ($\mu \approx 130$) u odnosu na klasu NORMAL ($\mu \approx 111$), što je u skladu s radiološkim obilježjem smanjene prozračnosti pluća i pojave patoloških zasjenjenja.
+
+
+\subsection{Analiza}
+Detaljnim upoznavanjem sa skupom podataka identificirano je nekoliko ključnih izazova i specifičnosti koji izravno utječu na postupak treniranja i vrednovanja modela:
+
+\textbf{Neuravnoteženost klasa i razlike među podskupovima:} Omjer klasa nije ujednačen: u skupu za treniranje nalazi se 1341 slika klase NORMAL i 3875 slika klase PNEUMONIA (omjer približno 1 : 2,89, odnosno 74,3\,\% pozitivnih), dok su u testnom skupu 234 slike klase NORMAL i 390 slika klase PNEUMONIA (omjer 1 : 1,67, odnosno 62,5\,\% pozitivnih). Ova nesrazmjernost stvara rizik da model razvije pristranost prema većinskoj klasi na temelju a priori vjerojatnosti iz skupa za treniranje. Na testnom skupu, trivijalni model koji bi sve snimke klasificirao kao PNEUMONIA ostvario bi prividno visoku točnost od 62,5\,\%, no njegova stvarna klinička vrijednost bila bi nikakva. Iz tog razloga, sama točnost nije dostatna metrika, već je nužno pratiti uravnoteženu točnost, osjetljivost, specifičnost, F1-mjeru i površinu ispod ROC krivulje (AUC), uz mogućnost primjene težinske funkcije gubitka (engl. \textit{weighted cross-entropy}) ili ciljane augmentacije manjinske klase.
+
+\textbf{Reorganizacija validacijskog skupa:} Originalna podjela skupa na platformi Kaggle sadrži svega 16 snimaka u validacijskom podskupu (po 8 iz svake klase). Toliko malen uzorak statistički je nepouzdan za praćenje konvergencije, odabir hiperparametara i primjenu ranog zaustavljanja (engl. \textit{early stopping}). Zbog toga je provedena nova stratificirana podjela kojom je dio podataka iz skupa za treniranje (približno 10--15\,\%) preusmjeren u validacijski skup, uz zadržavanje originalnog testnog skupa netaknutim kako bi se očuvala usporedivost rezultata.
+
+\textbf{Laki i teški primjeri:} Na temelju radioloških značajki očekuje se da će modelu ``laki'' primjeri biti snimke s izraženom bakterijskom upalom pluća (s jasnim, lokaliziranim lobarnim konsolidacijama visokog kontrasta) te tehnički besprijekorne snimke zdravih pluća. S druge strane, ``teški'' primjeri obuhvaćaju slučajeve virusne upale pluća kod kojih su infiltrati difuzni i blagi pa se lako zamijene za normalni plućni crtež, kao i snimke s artefaktima pokreta koji su česti kod pedijatrijskih bolesnika.
+
+\textbf{Ograničenja generalizacije i demografija:} Podaci potječu isključivo iz jedne bolničke ustanove i obuhvaćaju usku pedijatrijsku skupinu (djeca od jedne do pet godina). Zbog specifičnosti dječje anatomije prsnog koša i ujednačenih protokola snimanja jedne ustanove, postoji mogućnost prenaučenosti na specifične artefakte uređaja, što otežava generalizaciju na odraslu populaciju i vanjske izvore \cite{rad3}.
+
+
+\section{Metode}
+Metode će biti objašnjene u sljedećim predajama.
+\section{Eksperimenti}
+Eksperimenti će biti objašnjeni u sljedećim predajama.
+
+\section{Rezultati}
+Rezultati će biti prikazani u sljedećim predajama.
+
+\section{Diskusija}
+Diskusija će biti prikazana u sljedećim predajama.
+
+\section{Zaključak}
+Zaključak će biti prikazan u sljedećim predajama.
+
+
+
+\begin{thebibliography}{1}
+
+\bibitem{originalan_rad}
+Kermany, D. S., Goldbaum, M., Cai, W., Valentim, C. C. S., Liang, H., Baxter, S. L., McKeown, A., Yang, G., Wu, X., Yan, F., Dong, J., Prasadha, M. K., Pei, J., Ting, M. Y. L., Zhu, J., Li, C., Hewett, S., Dong, J., Ziyar, I., ... Zhang, K. (2018). Identifying medical diagnoses and treatable diseases by image-based deep learning. Cell, 172(5), 1122–1131.e9. https://doi.org/10.1016/j.cell.2018.02.010
+
+\bibitem{rad2}
+Field EL, Tam W, Moore N, McEntee M. Efficacy of Artificial Intelligence in the Categorisation of Paediatric Pneumonia on Chest Radiographs: A Systematic Review. Children (Basel). 2023 Mar 17;10(3):576. doi: 10.3390/children10030576. PMID: 36980134; PMCID: PMC10047666.
+
+\bibitem{rad4}
+Jain, R., Nagrath, P., Kataria, G., Kaushik, V. S., \& Hemanth, D. J.
+(2020).
+Pneumonia detection in chest X-ray images using convolutional neural networks and transfer learning.
+\textit{Measurement, 165}, 108046. https://doi.org/10.1016/j.measurement.2020.108046
+
+\bibitem{rad3}
+Xin, K.Z., Li, D. and Yi, P.H. Limited generalizability of deep learning algorithm for pediatric pneumonia classification on external data. Emerg Radiol 29, 107–113 (2022). https://doi.org/10.1007/s10140-021-01954-x
+
+\bibitem{chexnet}
+Rajpurkar, P., Irvin, J., Zhu, K., Yang, B., Mehta, H., Duan, T., Ding, D., Bagul, A., Langlotz, C., Shpanskaya, K., Lungren, M. P., \& Ng, A. Y. (2017).
+CheXNet: Radiologist-level pneumonia detection on chest x-rays with deep learning.
+\textit{arXiv preprint arXiv:1711.05225}.
+
+\bibitem{chouhan2020}
+Chouhan, V., Singh, S. K., Khamparia, A., Gupta, D., Tiwari, P., Moreira, C., Dama\v{s}evi\v{c}ius, R., \& de Albuquerque, V. H. C. (2020).
+A novel transfer learning based approach for detection of pneumonia in chest X-ray images.
+\textit{Applied Soft Computing}, 94, 106422.
+
+\bibitem{zech2018}
+Zech, J. R., Badgeley, M. A., Liu, M., Costa, A. B., Titano, J. J., \& Oermann, E. K. (2018).
+Variable generalization performance of a deep learning model to detect pneumonia in chest radiographs: A cross-sectional study.
+\textit{PLOS Medicine}, 15(11), e1002683.
+
+\bibitem{kaggle}
+Skup podatka s kaggle natjecanja, \textit{Chest X-Ray Images (Pneumonia)} https://www.kaggle.com/datasets/paultimothymooney/chest-xray-pneumonia
+
+\end{thebibliography}
+
+\end{document}
