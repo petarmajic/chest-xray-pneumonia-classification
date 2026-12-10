@@ -1,0 +1,288 @@
+\documentclass[10pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage[margin=2cm]{geometry}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{fancyvrb}
+\usepackage{enumitem}
+\usepackage{xcolor}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\setlist{nosep, leftmargin=*}
+\renewcommand{\arraystretch}{1.15}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcolumntype{R}{>{\raggedleft\arraybackslash}r}
+
+% pomoćne naredbe za opise arhitektura
+\newcommand{\ra}{$\rightarrow$}
+\newcommand{\x}{$\times$}
+\fvset{frame=single, framesep=6pt, fontsize=\small, commandchars=\\\{\}}
+
+\makeatletter
+\renewcommand\section{\@startsection{section}{1}{\z@}{10pt}{4pt}{\normalfont\large\bfseries}}
+\renewcommand\subsection{\@startsection{subsection}{2}{\z@}{8pt}{2pt}{\normalfont\normalsize\bfseries}}
+\makeatother
+
+\begin{document}
+
+{\LARGE\bfseries Plan eksperimenata}\\[2pt]
+{\small Klasifikacija upale pluća na rendgenskim snimkama prsnog koša · Tim 05}
+
+\medskip
+Uspoređujemo VGG, ResNet i DenseNet u razlikovanju bakterijske upale, virusne upale i zdravih pluća.
+Ulaz je siva snimka veličine $224 \times 224$. Svaka mreža daje tri logita u navedenom redoslijedu.
+
+\section{Podaci i predobrada}
+Izvorna validacija sadrži 16 snimaka, bez virusne upale. Nakon uklanjanja 32 identične kopije ostale su 5824 snimke.
+Snimke s istom grupnom oznakom iz naziva ostaju zajedno. Grupna oznaka približno predstavlja pacijenta.
+Prvi od sedam stratificiranih grupnih preklopa izdvojen je za test, a na ostatku je napravljeno pet razvojnih preklopa (\texttt{StratifiedGroupKFold}, miješanje, sjeme 42).
+Raspored iz \texttt{podjela.csv} zajednički je svim modelima.
+
+\begin{center}\small
+\begin{tabular}{lrrrrr}
+\toprule
+Dio & Snimke & Grupe & Bakterijska & Virusna & Zdrava \\
+\midrule
+Preklop 0 & 996 & 539 & 471 & 256 & 269 \\
+Preklop 1 & 996 & 539 & 471 & 256 & 269 \\
+Preklop 2 & 996 & 532 & 470 & 256 & 270 \\
+Preklop 3 & 996 & 526 & 471 & 256 & 269 \\
+Preklop 4 & 996 & 528 & 470 & 257 & 269 \\
+\midrule
+Razvoj & 4980 & 2664 & 2353 & 1281 & 1346 \\
+Test & 844 & 453 & 407 & 204 & 233 \\
+\bottomrule
+\end{tabular}\end{center}
+
+\subsection{Prečaci i odabir predobrade}
+Na razvojnim preklopima samo omjer stranica daje makro ROC-AUC 0,715, a veličina datoteke i broj kanala zajedno daju 0,847. Sliku pretvaramo u jedan sivi kanal. Široke snimke zadržavamo.
+
+U pilotu na $96 \times 96$ razvlačenje je imalo najbolji prosječni makro F1 (0,765). Središnji izrez imao je višu osjetljivost za virusnu upalu (0,633 prema 0,610). Pri $224\times224$ zato VGG uspoređuje ta dva postupka na istih pet preklopa. Predobradu s višim prosječnim makro F1 koristimo za usporedbu svih triju arhitektura.
+
+\begin{center}
+\includegraphics[width=0.73\textwidth]{graf_predobrada_nacini.png}
+
+{\small Primjeri dopune, razvlačenja i središnjeg izreza na istim snimkama.}
+\end{center}
+\newpage
+\section{Arhitekture}
+
+\subsection*{Eksperiment 1: VGG-stil konvolucijska mreža}
+Referentni model: pet blokova s po dvije konvolucije $3 \times 3$ i slojem sažimanja, broj kanala raste kako se dimenzije smanjuju.
+Mapa značajki se izravnava i prolazi kroz potpuno povezani sloj.
+\begin{Verbatim}
+Ulaz 224\x{}224\x{}1
+\ra{} Conv 3\x{}3, 32  \ra{} Conv 3\x{}3, 32  \ra{} MaxPool 2\x{}2      112\x{}112\x{}32
+\ra{} Conv 3\x{}3, 64  \ra{} Conv 3\x{}3, 64  \ra{} MaxPool 2\x{}2       56\x{}56\x{}64
+\ra{} Conv 3\x{}3, 128 \ra{} Conv 3\x{}3, 128 \ra{} MaxPool 2\x{}2       28\x{}28\x{}128
+\ra{} Conv 3\x{}3, 256 \ra{} Conv 3\x{}3, 256 \ra{} MaxPool 2\x{}2       14\x{}14\x{}256
+\ra{} Conv 3\x{}3, 256 \ra{} Conv 3\x{}3, 256 \ra{} MaxPool 2\x{}2        7\x{}7\x{}256
+\ra{} Flatten \ra{} Dense 256 \ra{} BN \ra{} Dropout 0,5 \ra{} Dense 3                  3
+Nakon svake konvolucije ReLU i BatchNorm (padding 1), nakon svakog sažimanja Dropout 0,25.
+\end{Verbatim}
+Broj parametara: \textbf{5\,567\,587}.
+
+\subsection*{Eksperiment 2: rezidualna mreža (ResNet-stil)}
+Rezidualni blok ima dvije konvolucije $3 \times 3$, a na njihov izlaz dodaje se ulaz bloka (preskočna veza).
+Umjesto izravnavanja koristi globalno sažimanje usrednjavanjem (GAP).
+\begin{Verbatim}
+Ulaz 224\x{}224\x{}1
+\ra{} Conv 7\x{}7, 32, korak 2 \ra{} BN \ra{} ReLU \ra{} MaxPool 3\x{}3, korak 2     56\x{}56\x{}32
+\ra{} ResBlok 32            \ra{} ResBlok 32                          56\x{}56\x{}32
+\ra{} ResBlok 64 (korak 2)  \ra{} ResBlok 64                          28\x{}28\x{}64
+\ra{} ResBlok 128 (korak 2) \ra{} ResBlok 128                         14\x{}14\x{}128
+\ra{} ResBlok 256 (korak 2) \ra{} ResBlok 256                          7\x{}7\x{}256
+\ra{} GAP \ra{} Dropout 0,3 \ra{} Dense 3                                        3
+ResBlok: x \ra{} Conv 3\x{}3 \ra{} BN \ra{} ReLU \ra{} Conv 3\x{}3 \ra{} BN \ra{} (+ x) \ra{} ReLU
+Kad blok ima korak 2 i mijenja broj kanala: x \ra{} Conv 1\x{}1, korak 2 \ra{} BN. Konvolucije bez biasa.
+\end{Verbatim}
+Broj parametara: \textbf{2\,796\,515}.
+
+\subsection*{Eksperiment 3: gusto povezana mreža (DenseNet-stil)}
+Svaki sloj gustog bloka prima izlaze svih prethodnih slojeva bloka i dodaje 16 novih kanala.
+Prijelazni slojevi prepolovljuju broj kanala i dimenzije.
+\begin{Verbatim}
+Ulaz 224\x{}224\x{}1
+\ra{} Conv 7\x{}7, 32, korak 2 \ra{} BN \ra{} ReLU \ra{} MaxPool 3\x{}3, korak 2     56\x{}56\x{}32
+\ra{} Gusti blok (4 sloja)    \ra{} Prijelaz                         28\x{}28\x{}48
+\ra{} Gusti blok (8 slojeva)  \ra{} Prijelaz                         14\x{}14\x{}88
+\ra{} Gusti blok (12 slojeva) \ra{} Prijelaz                          7\x{}7\x{}140
+\ra{} Gusti blok (8 slojeva)                                         7\x{}7\x{}268
+\ra{} BN \ra{} ReLU \ra{} GAP \ra{} Dropout 0,3 \ra{} Dense 3                            3
+Gusti sloj: BN \ra{} ReLU \ra{} Conv 1\x{}1, 64 \ra{} BN \ra{} ReLU \ra{} Conv 3\x{}3, 16 \ra{} spajanje s ulazom
+Prijelaz: BN \ra{} ReLU \ra{} Conv 1\x{}1 (pola kanala) \ra{} AvgPool 2\x{}2. Konvolucije bez biasa.
+\end{Verbatim}
+Broj parametara: \textbf{674\,959}.
+
+
+\subsection*{Referentni model}
+Logistička regresija koristi širinu, visinu, omjer stranica, veličinu datoteke i broj kanala. Standardizaciju i regresiju učimo na trening dijelu svakog preklopa. Model pokazuje koliko se tri klase mogu razlikovati već iz tehničkih značajki.
+
+\newpage
+\section{Treniranje}
+\begin{tabularx}{\textwidth}{l L}
+\toprule
+Stavka & Postavka \\
+\midrule
+Podjela & 3984 snimke za učenje i 996 za validaciju u svakom krugu. \\
+Ulaz & Jedan kanal, bilinearno skaliranje, vrijednosti od 0 do 1. Usporedba CNN-ova koristi istu predobradu, bez dodatne augmentacije. \\
+Gubitak & \texttt{CrossEntropyLoss} nad tri logita. Za klasu $c$ težina je $N/(3N_c)$, gdje su $N$ i $N_c$ brojevi snimaka u trening dijelu tog preklopa. \\
+Optimizacija & Adam, početna stopa $10^{-3}$, batch 32, najviše 40 epoha. Na GPU-u se trenira s mješovitom preciznošću. Sjeme je 42 uvećano za indeks preklopa. \\
+Najbolja epoha & Spremaju se težine s najvišim validacijskim makro F1. Nakon osam epoha bez poboljšanja trening staje. Raspoređivač prepolovi stopu nakon četiri uzastopne epohe bez dovoljnog poboljšanja (strpljenje 3). \\
+Odluka & Softmax pretvara tri logita u vjerojatnosti. Odabiremo klasu s najvećom vjerojatnošću. \\
+\bottomrule
+\end{tabularx}
+
+\section{Kako mjerimo uspješnost}
+\textbf{Glavna metrika je makro F1.} Za svaku klasu izračunamo $F1_c=2TP_c/(2TP_c+FP_c+FN_c)$, a zatim uzmemo obični prosjek triju vrijednosti. Isti kriterij koristimo za izbor epohe, predobrade i arhitekture.
+
+\textbf{Osjetljivost i specifičnost} računamo tri puta. Za promatranu klasu $c$ pozitivne su sve snimke te klase, a negativne su snimke preostalih dviju klasa.
+\[
+  \mbox{Osjetljivost}_c=\frac{TP_c}{TP_c+FN_c}
+  \qquad
+  \mbox{Specifičnost}_c=\frac{TN_c}{TN_c+FP_c}.
+\]
+Kod virusne upale osjetljivost govori koliki je udio virusnih snimaka prepoznat kao virusna upala. Specifičnost govori koliki je udio bakterijskih i zdravih snimaka ispravno izbjegao tu oznaku. Makro prosjek daje svakoj klasi istu težinu.
+
+\textbf{Makro ROC-AUC} je prosjek triju AUC vrijednosti, po jedne za svaku klasu prema ostalima. Za svaku snimku koristimo vjerojatnost promatrane klase. Matrica zabune prikazuje brojeve snimaka u svih devet kombinacija stvarne i predviđene klase.
+
+\textbf{Trošak i prenaučenost.} Bilježimo ponderirani gubitak treninga i validacije po epohi te vrijeme treninga i validacije u sekundama po epohi. Za usporedbu trajanja koristimo isti uređaj. Krivulje za isti preklop pokazuju kada se trening i validacija počinju razilaziti.
+
+\section{Hipoteze}
+\begin{enumerate}
+\item VGG će pokazati najveće razilaženje trening i validacijskog gubitka zbog velikog potpuno povezanog sloja.
+\item ResNet će postići viši makro F1 od VGG-a uz približno upola manje parametara.
+\item DenseNet će se približiti rezultatu ResNeta uz oko osam puta manje parametara od VGG-a.
+\item Osjetljivost će biti niža za virusnu nego za bakterijsku upalu.
+\end{enumerate}
+
+\newpage
+\section{Tablice rezultata}
+\subsection*{Razvojni skup · usporedba modela}
+Za svaku mrežu uzimamo najbolju epohu svakog preklopa. Prikazujemo aritmetičku sredinu i uzoračku standardnu devijaciju pet validacijskih rezultata. Svaki preklop sadrži 996 drugih validacijskih snimaka. Redak za logističku regresiju sadrži izmjerene vrijednosti. Crtica označava mjerenje koje tek slijedi ili nije primjenjivo.
+
+\begin{center}\small
+\begin{tabular}{lrrrr}
+\toprule
+Model & Makro F1 & Makro ROC-AUC & Makro osjetljivost & Makro specifičnost \\
+\midrule
+Log. regresija & $0{,}647\pm0{,}014$ & $0{,}858\pm0{,}013$ & $0{,}653\pm0{,}013$ & $0{,}829\pm0{,}007$ \\
+VGG & -- & -- & -- & -- \\
+ResNet & -- & -- & -- & -- \\
+DenseNet & -- & -- & -- & -- \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{center}\small
+\begin{tabular}{lccc}
+\toprule
+ & Bakterijska & Virusna & Zdrava \\
+\midrule
+\multicolumn{4}{l}{\textit{Osjetljivost}}\\
+Log. regresija & $0{,}883\pm0{,}024$ & $0{,}200\pm0{,}017$ & $0{,}877\pm0{,}017$ \\
+VGG & -- & -- & -- \\
+ResNet & -- & -- & -- \\
+DenseNet & -- & -- & -- \\
+\midrule
+\multicolumn{4}{l}{\textit{Specifičnost}}\\
+Log. regresija & $0{,}598\pm0{,}007$ & $0{,}908\pm0{,}016$ & $0{,}981\pm0{,}004$ \\
+VGG & -- & -- & -- \\
+ResNet & -- & -- & -- \\
+DenseNet & -- & -- & -- \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{center}\small
+\begin{tabular}{lrrr}
+\toprule
+Mreža & Parametri & Najbolja epoha (prosjek) & Sekunde po epohi (prosjek) \\
+\midrule
+VGG & 5\,567\,587 & -- & -- \\
+ResNet & 2\,796\,515 & -- & -- \\
+DenseNet & 674\,959 & -- & -- \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection*{Izdvojeni test · odabrana arhitektura}
+Za svaku od 844 snimke uprosječujemo tri vjerojatnosti kroz pet mreža odabrane arhitekture, po jednu mrežu iz svakog preklopa. Iz tih predikcija jednom računamo rezultat i matricu zabune. Interval pouzdanosti od 95\,\% računamo iz 1000 bootstrap uzoraka grupa s vraćanjem. Sve snimke odabrane grupe ulaze zajedno. Za intervale koristimo uzorke sa sve tri stvarne klase i uzimamo 2,5. i 97,5. percentil. Interval opisuje nesigurnost uzorka za već istrenirane modele.
+
+\begin{center}\small
+\begin{tabular}{lcc@{\hspace{1em}}lcc}
+\toprule
+Mjera & Procjena & 95\,\% IP & Mjera & Procjena & 95\,\% IP \\
+\midrule
+Makro F1 & -- & -- & Makro ROC-AUC & -- & -- \\
+Makro osjetljivost & -- & -- & Makro specifičnost & -- & -- \\
+Osj. bakterijska & -- & -- & Spec. bakterijska & -- & -- \\
+Osj. virusna & -- & -- & Spec. virusna & -- & -- \\
+Osj. zdrava & -- & -- & Spec. zdrava & -- & -- \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{center}\small
+\begin{tabular}{lrrrr}
+\toprule
+Stvarna klasa & \multicolumn{3}{c}{Predviđena klasa} & Broj snimaka \\
+ & Bakterijska & Virusna & Zdrava & \\
+\midrule
+Bakterijska & -- & -- & -- & 407 \\
+Virusna & -- & -- & -- & 204 \\
+Zdrava & -- & -- & -- & 233 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\newpage
+\section*{Prilog · ranija analiza prečaca}
+Ovdje su sačuvana mjerenja iz prve verzije plana za dva odvojena binarna zadatka. U tablice troklasne evaluacije ulaze samo mjerenja na tri klase prema protokolu iz prethodnih poglavlja.
+\subsection*{Tehničke značajke}
+Nemedicinska svojstva snimke sama otkrivaju klasu (skup za treniranje, 4980 snimaka).
+Gradient boosting samo na tim značajkama postiže AUC $0{,}985 \pm 0{,}002$ za normalno/upala i $0{,}773 \pm 0{,}013$ za bakterijsku/virusnu (5 preklopa).
+Sve snimke spremljene u RGB formatu (240) su snimke upale.
+
+\begin{center}
+\centering\small
+\begin{tabular}{l R R l}
+\toprule
+Značajka & AUC normalno/upala & AUC bakterijska/virusna & Napomena \\
+\midrule
+Veličina datoteke     & 0,982 & 0,622 & normalne su veće datoteke \\
+Visina snimke         & 0,913 & 0,577 & normalne su veće rezolucije \\
+Omjer stranica $W/H$  & 0,842 & 0,524 & normalne $\approx 1{,}25$, upala $\approx 1{,}5$ \\
+Svijetli gornji kutovi & 0,789 & 0,559 & oznaka „R“ i natpisi \\
+Tamni okvir           & 0,764 & 0,701 & snimke upale često obrezane do ruba \\
+Kontrast              & 0,702 & 0,680 & \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection*{Usporedba predobrade}
+Dopuna do $224 \times 224$ prenosi omjer stranica kroz debljinu crnih traka, a razvlačenje kroz deformaciju.
+Središnji kvadratni izrez daje istu geometriju za sve snimke i može ukloniti oznake u kutovima.
+Tablica prikazuje AUC klasifikatora na nemedicinskim značajkama izračunatima na obrađenoj slici.
+
+\begin{center}
+\centering\small
+\begin{tabular}{l R R l R}
+\toprule
+Predobrada & AUC normalno/upala & AUC bakterijska/virusna & Prenosi omjer & AUC kutova \\
+\midrule
+Dopuna             & $0{,}911 \pm 0{,}005$ & $0{,}712 \pm 0{,}014$ & da & 0,529 \\
+Razvlačenje        & $0{,}877 \pm 0{,}014$ & $0{,}737 \pm 0{,}013$ & da & 0,683 \\
+Središnji izrez & $0{,}917 \pm 0{,}010$ & $\mathbf{0{,}640 \pm 0{,}025}$ & ne & \textbf{0,508} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Preostali signal dolazi od oštrine (AUC 0,919) i kontrasta (0,831), koji su dijelom i stvarni znak upale (konsolidacija smanjuje kontrast i zamućuje plućni crtež).
+
+\end{document}
