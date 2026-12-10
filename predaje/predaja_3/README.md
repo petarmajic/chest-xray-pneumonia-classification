@@ -9,6 +9,16 @@
 | Izvještaj | `05_izvjestaj_2.pdf` |
 | Kod | `05_kod_2.ipynb` ili `05_kod_2.zip` |
 
+### Pokretanje
+
+Otvori [bilježnicu](05_kod_2/05_kod_2.ipynb) u mapi `05_kod_2/`. U Colabu uz nju kopiraj mape `src/` i `predobrada/` u `/content/`. Bilježnica učitava slike iz lokalne mape `chest_xray/` ili ih preuzima s Kagglea.
+
+Za treniranje postavi `RUN_CV = True`. Dovršeni preklopi spremaju se u `OUTPUT`. Za nastavak u idućoj Colab sesiji odaberi mapu na montiranom Driveu. Nakon usporedbe modela postavi `RUN_TEST = True` u ćeliji pod naslovom „Završni test”.
+
+Za tablice iz [plana eksperimenata](../../biljeske/predaja_3/plan_eksperimenata.pdf) koristi `folds.csv` (validacija po preklopu) i `epochs.csv` (gubici i trajanje epohe). Završna ćelija sprema `test_metrics.csv` s procjenama i intervalima te matricu zabune u `test_confusion.csv`.
+
+Bilježnica prikazuje spremljene rezultate pilota na 96 × 96. Za ponavljanje pokusa iz mape `05_kod_2/` pokreni `python src/pilot_96.py /putanja/do/chest_xray`. Skripta koristi razvojne preklope iz `predobrada/podjela.csv` i sprema novu tablicu `pilot_96_reproduced.csv` za usporedbu s izvornom.
+
 ## Kontrolni popis
 
 - [ ] Svi materijali pripremljeni su i provjereni prema uputama.
