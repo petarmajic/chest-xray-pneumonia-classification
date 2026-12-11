@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+.DS_Store
+.ipynb_checkpoints/
+predaje/predaja_3/05_kod_2/results/
