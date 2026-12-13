@@ -1,6 +1,6 @@
-"""Print LaTeX table rows for plan_eksperimenata.tex from a results directory.
+"""Ispisuje LaTeX retke tablica za plan_eksperimenata.tex iz direktorija s rezultatima.
 
-Usage (from 05_kod_2/):  python -m src.tablice results/<hash>
+Korištenje (iz 05_kod_2/):  python -m src.tablice results/<hash>
 """
 
 import argparse

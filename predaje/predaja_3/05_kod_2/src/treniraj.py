@@ -1,13 +1,13 @@
-"""Train one architecture on the five development folds, independently of the others.
+"""Trenira jednu arhitekturu na pet razvojnih preklopa, neovisno o ostalima.
 
-Results go to the same directory and files as run_experiments in the notebook
-(<output>/<hash>/<Model>-<method>-<fold>.pt), so the notebook later finds the
-finished folds and only builds folds.csv and epochs.csv.
+Rezultati se spremaju u isti direktorij i datoteke kao run_experiments u bilježnici
+(<izlaz>/<hash>/<Model>-<metoda>-<preklop>.pt), pa bilježnica kasnije pronalazi
+gotove preklope i gradi samo folds.csv i epochs.csv.
 
-Examples (from 05_kod_2/):
+Primjeri (iz 05_kod_2/):
     python -m src.treniraj VGG --method stretch
     python -m src.treniraj VGG --method center_crop
-    python -m src.treniraj ResNet            # method = VGG winner (needs all 10 VGG folds)
+    python -m src.treniraj ResNet            # method = pobjednik VGG-a (potrebno svih 10 VGG preklopa)
     python -m src.treniraj DenseNet --method stretch --folds 0 1
 """
 
@@ -31,7 +31,7 @@ METHODS = ("stretch", "center_crop")
 
 
 def label_and_group(path):
-    """Same rule as the notebook (section 1)."""
+    """Isto pravilo kao u bilježnici (odjeljak 1)."""
     path = Path(path)
     if path.parent.name == "NORMAL":
         prefix, number = re.fullmatch(r"(NORMAL2-)?IM-(\d+)-\d+(?:-\d+)?", path.stem).groups()
@@ -41,7 +41,7 @@ def label_and_group(path):
 
 
 def development_set():
-    """Development rows in the order the notebook's outer merge produces (sorted by path, md5)."""
+    """Redovi razvojnog skupa onim redoslijedom koji daje vanjsko spajanje u bilježnici (sortirano po putanji i md5)."""
     split = pd.read_csv(ROOT / "predobrada" / "podjela.csv")
     split[["klasa", "grupa"]] = [label_and_group(p) for p in split.putanja]
     split = split.sort_values(["putanja", "md5"], ignore_index=True)
@@ -49,7 +49,7 @@ def development_set():
 
 
 def results_directory(development, output, cfg):
-    """Same signature as training.run_experiments, so both write to one directory."""
+    """Isti potpis kao training.run_experiments, tako da oba zapisuju u isti direktorij."""
     manifest = development[["putanja", "md5", "grupa", "klasa", "preklop"]].to_csv(index=False)
     signature = hashlib.sha256(manifest.encode() + json.dumps(asdict(cfg)).encode()
                                + Path(training.__file__).read_bytes() + Path(modeli.__file__).read_bytes())
@@ -70,9 +70,9 @@ def vgg_winner(directory):
 
 
 def show_epochs():
-    """Print one line per epoch. train_fold calls training.scores once per epoch on the
-    validation fold, so wrapping it here adds progress output without editing training.py
-    (which would change the results-directory hash)."""
+    """Ispisuje jedan redak po epohi. train_fold poziva training.scores jednom po epohi na
+    validacijskom preklopu, pa ovo ovijanje dodaje ispis napretka bez izmjene training.py
+    (što bi promijenilo hash direktorija s rezultatima)."""
     original = training.scores
     state = {"epoch": 0, "started": perf_counter(), "best": 0.0}
 
