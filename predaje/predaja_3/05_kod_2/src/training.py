@@ -1,4 +1,4 @@
-"""Grouped cross-validation for the three 224 px classifiers."""
+"""Grupirana unakrsna validacija za tri klasifikatora na 224 px."""
 
 from dataclasses import asdict, dataclass
 import hashlib

@@ -1,8 +1,7 @@
-"""Reproduce the 96 × 96 preprocessing pilot using the saved development folds."""
+"""Reproducira pilot predobrade na 96 × 96 koristeći spremljene razvojne preklope."""
 
 import argparse
 from pathlib import Path
-
 import numpy as np
 import pandas as pd
 from PIL import Image
@@ -12,7 +11,7 @@ from sklearn.metrics import f1_score, recall_score
 
 
 SIZE = 96
-# Name, fraction cropped, random padding during training, number of validation folds.
+# Ime, udio izreza, nasumična dopuna tijekom treniranja, broj validacijskih preklopa.
 METHODS = [
     ("Crna dopuna", 0, False, 2),
     ("Nasumična dopuna", 0, True, 5),

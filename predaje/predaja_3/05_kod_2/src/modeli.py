@@ -1,4 +1,4 @@
-"""Small VGG-, ResNet- and DenseNet-style classifiers for grayscale chest X-rays."""
+"""Mali VGG-, ResNet- i DenseNet-klasifikatori za rendgenske snimke prsnog koša u sivim tonovima."""
 
 import torch
 from torch import nn
